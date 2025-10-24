@@ -5,11 +5,6 @@ module.exports = grammar({
   // paragraph boundaries.
   extras: $ => [/[ \t]+/],
 
-  // Resolve ambiguous sequences where a series of lines could be parsed as
-  // either a `code_fence` or a `paragraph` by declaring an explicit
-  // conflict. This helps the generator build the parse tables.
-  conflicts: $ => [[$.code_fence, $.paragraph]],
-
   rules: {
   // A file is a sequence of headings, code fences, paragraphs, and blank
   // lines. Put `code_fence` before `paragraph` so fence openings aren't
@@ -27,16 +22,34 @@ module.exports = grammar({
 
   // A paragraph is one or more consecutive text lines separated by a
   // single newline. Paragraphs stop at blank lines, headings or fences.
+
   paragraph: $ => seq($.text_line, repeat(seq('\n', $.text_line))),
 
-    // A blank line (one or more newlines) so the grammar doesn't produce
-    // ERROR nodes for empty lines between blocks.
-    blank: _ => token(/\n+/),
+  // A blank line (one or more newlines) so the grammar doesn't produce
+  // ERROR nodes for empty lines between blocks.
+  blank: _ => token(/\n+/),
 
-  // Fenced code block: a single token matching an opening fence line,
-  // zero or more content lines (including empty lines), and a closing
-  // fence line. This allows blank lines inside code fences.
-  code_fence: _ => token(/```[^\n]*\n(?:[^\n]*\n)*```/),
+  // A code line inside a fenced code block. This is either an empty line
+  // (represented by the newline literal) or a non-backtick-starting line
+  // followed by a newline. We avoid matching lines that begin with a
+  // backtick so the closing fence (```) remains distinct.
+  code_line: _ => choice('\n', seq(/[^`\n][^\n]*/, '\n')),
+
+  // Code text: a named rule (sequence of code_line entries). We expose
+  // this as a node so queries can target it for injections.
+  code_text: $ => repeat1($.code_line),
+
+  // Optional info string after the opening fence (commonly used to
+  // indicate the language, e.g. ```js or ```javascript).
+  info_string: $ => /[^\n]+/,
+
+  // Fenced code block: a structured node that captures the opening fence
+  // (optional language id), a `code_text` child, and a closing fence.
+  code_fence: $ => seq(
+    '```', optional(field('info_string', $.info_string)), '\n',
+    optional(field('code_text', $.code_text)),
+    '```'
+  ),
   }
 });
 
