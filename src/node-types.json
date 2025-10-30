@@ -1,5 +1,51 @@
 [
   {
+    "type": "code_fence",
+    "named": true,
+    "fields": {
+      "code_text": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "code_text",
+            "named": true
+          }
+        ]
+      },
+      "info_string": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "info_string",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "code_line",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "code_text",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "code_line",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "paragraph",
     "named": true,
     "fields": {},
@@ -46,15 +92,19 @@
     "named": false
   },
   {
+    "type": "```",
+    "named": false
+  },
+  {
     "type": "blank",
     "named": true
   },
   {
-    "type": "code_fence",
+    "type": "heading",
     "named": true
   },
   {
-    "type": "heading",
+    "type": "info_string",
     "named": true
   },
   {

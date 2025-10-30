@@ -87,12 +87,87 @@
         "value": "\\n+"
       }
     },
-    "code_fence": {
-      "type": "TOKEN",
+    "code_line": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "\n"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "PATTERN",
+              "value": "[^`\\n][^\\n]*"
+            },
+            {
+              "type": "STRING",
+              "value": "\n"
+            }
+          ]
+        }
+      ]
+    },
+    "code_text": {
+      "type": "REPEAT1",
       "content": {
-        "type": "PATTERN",
-        "value": "```[^\\n]*\\n(?:[^\\n]*\\n)*```"
+        "type": "SYMBOL",
+        "name": "code_line"
       }
+    },
+    "info_string": {
+      "type": "PATTERN",
+      "value": "[^\\n]+"
+    },
+    "code_fence": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "```"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "info_string",
+              "content": {
+                "type": "SYMBOL",
+                "name": "info_string"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "\n"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "code_text",
+              "content": {
+                "type": "SYMBOL",
+                "name": "code_text"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "```"
+        }
+      ]
     }
   },
   "extras": [
@@ -101,12 +176,7 @@
       "value": "[ \\t]+"
     }
   ],
-  "conflicts": [
-    [
-      "code_fence",
-      "paragraph"
-    ]
-  ],
+  "conflicts": [],
   "precedences": [],
   "externals": [],
   "inline": [],

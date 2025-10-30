@@ -1,7 +1,7 @@
 # This is a heading
 This little paragraph of text with `inline code`
 
-```
+```javascript
 const words = ["javascript", "code", "highlighting"];
 
 for (const word of words) {
@@ -11,4 +11,3 @@ for (const word of words) {
 
 # This is another heading
 Another paragraph with a # in the middle.
-
